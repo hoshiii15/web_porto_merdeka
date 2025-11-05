@@ -1,5 +1,6 @@
 import Layout from '../components/shared/Layout';
 import Hero from '../components/Hero';
+import Statistics from '../components/Statistics';
 import About from '../components/About';
 import Projects from '../components/Projects';
 
@@ -7,6 +8,7 @@ export default function Home({ profile, projects }) {
     return (
         <Layout profile={profile}>
             <Hero name={profile.name} bio={profile.bio} />
+            <Statistics />
             <About profile={profile} />
             <Projects projects={projects} />
         </Layout>

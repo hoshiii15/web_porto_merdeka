@@ -133,6 +133,9 @@ const About = ({ profile }) => {
 
     return (
         <section id="about" className="py-20 bg-white relative overflow-hidden" ref={sectionRef}>
+            {/* Subtle top gradient fade from Statistics section */}
+            <div className="absolute top-0 left-0 right-0 h-32 bg-gradient-to-b from-white to-transparent pointer-events-none"></div>
+            
             {/* Background Decorations */}
             <div className="absolute inset-0 overflow-hidden">
                 <div className="absolute top-0 right-0 w-96 h-96 bg-gradient-to-br from-primary-100/50 to-transparent rounded-full blur-3xl"></div>

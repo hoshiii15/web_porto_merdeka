@@ -41,7 +41,10 @@ const Projects = ({ projects }) => {
     }
 
     return (
-        <section id="projects" className="py-20 bg-gradient-to-br from-neutral-100 via-white to-neutral-50 relative overflow-hidden" ref={sectionRef}>
+        <section id="projects" className="py-20 bg-gradient-to-br from-neutral-50 via-white to-neutral-100 relative overflow-hidden" ref={sectionRef}>
+            {/* Subtle top gradient fade from About section */}
+            <div className="absolute top-0 left-0 right-0 h-32 bg-gradient-to-b from-white to-transparent pointer-events-none"></div>
+            
             {/* Background Decorations */}
             <div className="absolute inset-0 overflow-hidden">
                 <div className="absolute top-1/4 right-0 w-96 h-96 bg-gradient-to-br from-primary-100/30 to-transparent rounded-full blur-3xl"></div>
