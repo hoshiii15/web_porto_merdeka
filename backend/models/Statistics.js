@@ -1,27 +1,34 @@
 const mongoose = require('mongoose');
 
-const statisticsSchema = new mongoose.Schema({
-    yearsExperience: {
-        type: Number,
-        default: 3
+const statisticItemSchema = new mongoose.Schema({
+    label: {
+        type: String,
+        required: true
     },
-    successRate: {
-        type: Number,
-        default: 100,
-        min: 0,
-        max: 100
+    value: {
+        type: String,
+        required: true
     },
-    totalProjects: {
+    order: {
         type: Number,
         default: 0
     },
-    totalCategories: {
-        type: Number,
-        default: 4
-    },
-    supportAvailability: {
+    color: {
         type: String,
-        default: '24/7'
+        default: 'primary' // primary, accent, blue, green, etc.
+    }
+});
+
+const statisticsSchema = new mongoose.Schema({
+    items: {
+        type: [statisticItemSchema],
+        default: [
+            { label: 'Years Experience', value: '3+', order: 0, color: 'accent' },
+            { label: 'Success Rate', value: '100%', order: 1, color: 'primary' },
+            { label: 'Total Projects', value: '15+', order: 2, color: 'primary' },
+            { label: 'Categories', value: '6', order: 3, color: 'accent' },
+            { label: 'Support', value: '24/7', order: 4, color: 'primary' }
+        ]
     }
 }, {
     timestamps: true

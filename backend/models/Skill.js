@@ -5,16 +5,22 @@ const skillSchema = new mongoose.Schema({
         type: String,
         required: true
     },
-    level: {
-        type: Number,
-        required: true,
-        min: 0,
-        max: 100
-    },
-    color: {
+    description: {
         type: String,
         required: true,
-        default: 'from-blue-500 to-blue-600'
+        default: 'Professional expertise in this technology'
+    },
+    level: {
+        type: Number,
+        required: false,
+        min: 0,
+        max: 100,
+        default: 0
+    },
+    link: {
+        type: String,
+        required: false,
+        default: ''
     },
     order: {
         type: Number,

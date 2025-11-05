@@ -27,17 +27,19 @@ function AdminDashboard() {
     const [editingSkill, setEditingSkill] = useState(null);
     const [newSkill, setNewSkill] = useState({
         name: '',
-        level: 50,
-        color: 'from-blue-500 to-blue-600'
+        description: '',
+        link: ''
     });
     const [statistics, setStatistics] = useState({
-        yearsExperience: 3,
-        successRate: 100,
-        totalProjects: 0,
-        totalCategories: 4,
-        supportAvailability: '24/7'
+        items: []
     });
     const [isStatisticsFormOpen, setIsStatisticsFormOpen] = useState(false);
+    const [editingStatItem, setEditingStatItem] = useState(null);
+    const [newStatItem, setNewStatItem] = useState({
+        label: '',
+        value: '',
+        color: 'primary'
+    });
     const router = useRouter();
     const api = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000';
 
@@ -191,7 +193,7 @@ function AdminDashboard() {
 
             if (response.ok) {
                 await fetchData();
-                setNewSkill({ name: '', level: 50, color: 'from-blue-500 to-blue-600' });
+                setNewSkill({ name: '', description: '', link: '' });
                 setIsSkillFormOpen(false);
             } else {
                 alert('Failed to create skill');
@@ -216,7 +218,7 @@ function AdminDashboard() {
             if (response.ok) {
                 await fetchData();
                 setEditingSkill(null);
-                setNewSkill({ name: '', level: 50, color: 'from-blue-500 to-blue-600' });
+                setNewSkill({ name: '', description: '', link: '' });
                 setIsSkillFormOpen(false);
             } else {
                 alert('Failed to update skill');
@@ -251,12 +253,12 @@ function AdminDashboard() {
             setEditingSkill(skill);
             setNewSkill({
                 name: skill.name,
-                level: skill.level,
-                color: skill.color
+                description: skill.description || '',
+                link: skill.link || ''
             });
         } else {
             setEditingSkill(null);
-            setNewSkill({ name: '', level: 50, color: 'from-blue-500 to-blue-600' });
+            setNewSkill({ name: '', description: '', link: '' });
         }
         setIsSkillFormOpen(true);
     };
@@ -264,32 +266,99 @@ function AdminDashboard() {
     const closeSkillForm = () => {
         setIsSkillFormOpen(false);
         setEditingSkill(null);
-        setNewSkill({ name: '', level: 50, color: 'from-blue-500 to-blue-600' });
+        setNewSkill({ name: '', description: '', link: '' });
     };
 
     // Statistics functions
-    const handleUpdateStatistics = async (e) => {
+    const openStatItemForm = (item = null) => {
+        if (item) {
+            setEditingStatItem(item);
+            setNewStatItem({
+                label: item.label,
+                value: item.value,
+                color: item.color || 'primary'
+            });
+        } else {
+            setEditingStatItem(null);
+            setNewStatItem({ label: '', value: '', color: 'primary' });
+        }
+        setIsStatisticsFormOpen(true);
+    };
+
+    const closeStatItemForm = () => {
+        setIsStatisticsFormOpen(false);
+        setEditingStatItem(null);
+        setNewStatItem({ label: '', value: '', color: 'primary' });
+    };
+
+    const handleCreateStatItem = async (e) => {
         e.preventDefault();
         try {
-            const response = await fetch(`${api}/api/statistics`, {
-                method: 'PUT',
+            const response = await fetch(`${api}/api/statistics/item`, {
+                method: 'POST',
                 headers: {
                     'Content-Type': 'application/json',
                 },
-                body: JSON.stringify(statistics),
+                body: JSON.stringify(newStatItem),
             });
 
             if (response.ok) {
                 const updatedStatistics = await response.json();
                 setStatistics(updatedStatistics);
-                setIsStatisticsFormOpen(false);
-                alert('Statistics updated successfully!');
+                closeStatItemForm();
+                alert('Statistic added successfully!');
             } else {
-                alert('Failed to update statistics');
+                alert('Failed to add statistic');
             }
         } catch (error) {
-            console.error('Error updating statistics:', error);
-            alert('Error updating statistics');
+            console.error('Error adding statistic:', error);
+            alert('Error adding statistic');
+        }
+    };
+
+    const handleUpdateStatItem = async (e) => {
+        e.preventDefault();
+        try {
+            const response = await fetch(`${api}/api/statistics/item/${editingStatItem._id}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(newStatItem),
+            });
+
+            if (response.ok) {
+                const updatedStatistics = await response.json();
+                setStatistics(updatedStatistics);
+                closeStatItemForm();
+                alert('Statistic updated successfully!');
+            } else {
+                alert('Failed to update statistic');
+            }
+        } catch (error) {
+            console.error('Error updating statistic:', error);
+            alert('Error updating statistic');
+        }
+    };
+
+    const handleDeleteStatItem = async (id) => {
+        if (!confirm('Are you sure you want to delete this statistic?')) return;
+
+        try {
+            const response = await fetch(`${api}/api/statistics/item/${id}`, {
+                method: 'DELETE',
+            });
+
+            if (response.ok) {
+                const updatedStatistics = await response.json();
+                setStatistics(updatedStatistics);
+                alert('Statistic deleted successfully!');
+            } else {
+                alert('Failed to delete statistic');
+            }
+        } catch (error) {
+            console.error('Error deleting statistic:', error);
+            alert('Error deleting statistic');
         }
     };
 
@@ -369,27 +438,29 @@ function AdminDashboard() {
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-gray-900 via-gray-900 to-black">
+        <div className="min-h-screen bg-gradient-to-br from-neutral-50 via-white to-neutral-100">
             {/* Enhanced Header */}
-            <header className="bg-gray-800/50 backdrop-blur-xl border-b border-gray-700/50 shadow-xl">
+            <header className="bg-white/80 backdrop-blur-xl border-b border-neutral-200 shadow-lg">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="flex justify-between items-center py-6">
                         <div className="flex items-center space-x-4">
-                            <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-purple-600 rounded-xl flex items-center justify-center">
-                                <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <div className="w-12 h-12 bg-gradient-to-br from-primary-600 to-primary-700 rounded-xl flex items-center justify-center shadow-lg shadow-primary-500/30">
+                                <svg className="w-7 h-7 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                                 </svg>
                             </div>
                             <div>
-                                <h1 className="text-2xl font-bold text-white">Admin Dashboard</h1>
-                                <p className="text-gray-400 text-sm">Manage your portfolio content</p>
+                                <h1 className="text-2xl font-bold bg-gradient-to-r from-primary-700 to-accent-600 bg-clip-text text-transparent">
+                                    Admin Dashboard
+                                </h1>
+                                <p className="text-neutral-600 text-sm font-medium">Manage your portfolio content</p>
                             </div>
                         </div>
                         <div className="flex items-center space-x-4">
                             <a
                                 href="/"
                                 target="_blank"
-                                className="inline-flex items-center space-x-2 text-gray-300 hover:text-white bg-gray-700/50 hover:bg-gray-600/50 px-4 py-2 rounded-xl transition-all duration-300 transform hover:scale-105"
+                                className="inline-flex items-center space-x-2 text-neutral-700 hover:text-primary-700 bg-neutral-100 hover:bg-neutral-200 px-4 py-2.5 rounded-xl transition-all duration-300 transform hover:scale-105 font-medium border border-neutral-200"
                             >
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
@@ -398,7 +469,7 @@ function AdminDashboard() {
                             </a>
                             <button
                                 onClick={handleLogout}
-                                className="inline-flex items-center space-x-2 bg-red-600/80 hover:bg-red-500 text-white px-4 py-2 rounded-xl transition-all duration-300 transform hover:scale-105"
+                                className="inline-flex items-center space-x-2 bg-gradient-to-r from-red-600 to-red-700 hover:from-red-700 hover:to-red-800 text-white px-4 py-2.5 rounded-xl transition-all duration-300 transform hover:scale-105 font-medium shadow-lg shadow-red-500/30"
                             >
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
@@ -411,76 +482,21 @@ function AdminDashboard() {
             </header>
 
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
-                {/* Dashboard Stats */}
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-                    {[
-                        {
-                            title: 'Total Projects',
-                            value: projects.length,
-                            icon: (
-                                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 5H7a2 2 0 00-2 2v10a2 2 0 002 2h8a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2" />
-                                </svg>
-                            ),
-                            color: 'from-blue-500 to-blue-600',
-                            bgColor: 'from-blue-500/10 to-blue-600/10'
-                        },
-                        {
-                            title: 'Published',
-                            value: projects.length,
-                            icon: (
-                                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-                                </svg>
-                            ),
-                            color: 'from-green-500 to-green-600',
-                            bgColor: 'from-green-500/10 to-green-600/10'
-                        },
-                        {
-                            title: 'Technologies',
-                            value: [...new Set(projects.flatMap(p => p.tags || []))].length,
-                            icon: (
-                                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                                </svg>
-                            ),
-                            color: 'from-purple-500 to-purple-600',
-                            bgColor: 'from-purple-500/10 to-purple-600/10'
-                        }
-                    ].map((stat, index) => (
-                        <div
-                            key={stat.title}
-                            className={`bg-gradient-to-br ${stat.bgColor} backdrop-blur-sm rounded-2xl p-6 border border-gray-700/30 hover:border-gray-600/50 transition-all duration-300 transform hover:scale-105`}
-                        >
-                            <div className="flex items-center justify-between">
-                                <div>
-                                    <p className="text-gray-400 text-sm font-medium">{stat.title}</p>
-                                    <p className="text-3xl font-bold text-white mt-1">{stat.value}</p>
-                                </div>
-                                <div className={`p-3 rounded-xl bg-gradient-to-br ${stat.color} text-white`}>
-                                    {stat.icon}
-                                </div>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
                     {/* Profile Information */}
-                    <div className="bg-gray-800/50 backdrop-blur-xl rounded-2xl p-6 border border-gray-700/50">
+                    <div className="bg-white/90 backdrop-blur-xl rounded-2xl p-6 border-2 border-neutral-200 shadow-xl hover:shadow-2xl transition-all duration-300">
                         <div className="flex items-center justify-between mb-6">
                             <div className="flex items-center space-x-3">
-                                <div className="w-10 h-10 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center">
+                                <div className="w-12 h-12 bg-gradient-to-br from-primary-600 to-primary-700 rounded-xl flex items-center justify-center shadow-lg">
                                     <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                                     </svg>
                                 </div>
-                                <h2 className="text-xl font-bold text-white">Profile Information</h2>
+                                <h2 className="text-xl font-bold text-primary-800">Profile Information</h2>
                             </div>
                             <button
                                 onClick={() => setIsProfileFormOpen(true)}
-                                className="inline-flex items-center space-x-2 bg-indigo-600/80 hover:bg-indigo-500 text-white px-4 py-2 rounded-xl transition-all duration-300 transform hover:scale-105"
+                                className="inline-flex items-center space-x-2 bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-700 hover:to-primary-800 text-white px-4 py-2 rounded-xl transition-all duration-300 transform hover:scale-105 font-medium shadow-lg shadow-primary-500/30"
                             >
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -491,43 +507,43 @@ function AdminDashboard() {
 
                         <div className="space-y-4">
                             <div>
-                                <label className="text-gray-400 text-sm">Name</label>
-                                <p className="text-white font-medium">{profile.name || 'Not set'}</p>
+                                <label className="text-neutral-600 text-sm font-semibold">Name</label>
+                                <p className="text-neutral-800 font-medium">{profile.name || 'Not set'}</p>
                             </div>
                             <div>
-                                <label className="text-gray-400 text-sm">Bio (Homepage Description)</label>
-                                <p className="text-white font-medium">{profile.bio || 'Not set'}</p>
+                                <label className="text-neutral-600 text-sm font-semibold">Bio (Homepage Description)</label>
+                                <p className="text-neutral-800 font-medium">{profile.bio || 'Not set'}</p>
                             </div>
                             <div>
-                                <label className="text-gray-400 text-sm">Email</label>
-                                <p className="text-white font-medium">{profile.email || 'Not set'}</p>
+                                <label className="text-neutral-600 text-sm font-semibold">Email</label>
+                                <p className="text-neutral-800 font-medium">{profile.email || 'Not set'}</p>
                             </div>
                             <div>
-                                <label className="text-gray-400 text-sm">Location</label>
-                                <p className="text-white font-medium">{profile.location || 'Not set'}</p>
+                                <label className="text-neutral-600 text-sm font-semibold">Location</label>
+                                <p className="text-neutral-800 font-medium">{profile.location || 'Not set'}</p>
                             </div>
                             <div>
-                                <label className="text-gray-400 text-sm">Description (About Page)</label>
-                                <p className="text-white font-medium line-clamp-3">{profile.description || 'Not set'}</p>
+                                <label className="text-neutral-600 text-sm font-semibold">Description (About Page)</label>
+                                <p className="text-neutral-800 font-medium line-clamp-3">{profile.description || 'Not set'}</p>
                             </div>
                         </div>
                     </div>
 
                     {/* Social Media Management */}
-                    <div className="bg-gray-800/50 backdrop-blur-xl rounded-2xl p-6 border border-gray-700/50">
+                    <div className="bg-white/90 backdrop-blur-xl rounded-2xl p-6 border-2 border-neutral-200 shadow-xl hover:shadow-2xl transition-all duration-300">
                         <div className="flex items-center space-x-3 mb-6">
-                            <div className="w-10 h-10 bg-gradient-to-br from-pink-500 to-purple-600 rounded-xl flex items-center justify-center">
+                            <div className="w-12 h-12 bg-gradient-to-br from-accent-600 to-accent-700 rounded-xl flex items-center justify-center shadow-lg">
                                 <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
                                 </svg>
                             </div>
-                            <h2 className="text-xl font-bold text-white">Social Media Links</h2>
+                            <h2 className="text-xl font-bold text-primary-800">Social Media Links</h2>
                         </div>
 
                         {/* Add New Social Link */}
                         <div className="space-y-4 mb-6">
                             <div>
-                                <label htmlFor="socialName" className="block text-sm font-medium text-gray-300 mb-2">
+                                <label htmlFor="socialName" className="block text-sm font-semibold text-neutral-700 mb-2">
                                     Platform Name
                                 </label>
                                 <input
@@ -535,12 +551,12 @@ function AdminDashboard() {
                                     id="socialName"
                                     value={newSocialLink.name}
                                     onChange={(e) => setNewSocialLink(prev => ({ ...prev, name: e.target.value }))}
-                                    className="w-full px-4 py-3 bg-gray-900/50 border border-gray-600/50 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-300"
+                                    className="w-full px-4 py-3 bg-neutral-50 border-2 border-neutral-300 rounded-xl text-neutral-800 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-accent-500 transition-all duration-300"
                                     placeholder="e.g., Instagram, Twitter, GitHub"
                                 />
                             </div>
                             <div>
-                                <label htmlFor="socialUrl" className="block text-sm font-medium text-gray-300 mb-2">
+                                <label htmlFor="socialUrl" className="block text-sm font-semibold text-neutral-700 mb-2">
                                     URL
                                 </label>
                                 <input
@@ -548,13 +564,13 @@ function AdminDashboard() {
                                     id="socialUrl"
                                     value={newSocialLink.url}
                                     onChange={(e) => setNewSocialLink(prev => ({ ...prev, url: e.target.value }))}
-                                    className="w-full px-4 py-3 bg-gray-900/50 border border-gray-600/50 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-purple-500 focus:border-transparent transition-all duration-300"
+                                    className="w-full px-4 py-3 bg-neutral-50 border-2 border-neutral-300 rounded-xl text-neutral-800 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-accent-500 transition-all duration-300"
                                     placeholder="https://example.com"
                                 />
                             </div>
                             <button
                                 onClick={handleAddSocialLink}
-                                className="w-full bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-500 hover:to-pink-500 text-white px-4 py-3 rounded-xl transition-all duration-300 transform hover:scale-105 font-medium"
+                                className="w-full bg-gradient-to-r from-accent-600 to-accent-700 hover:from-accent-700 hover:to-accent-800 text-white px-4 py-3 rounded-xl transition-all duration-300 transform hover:scale-105 font-semibold shadow-lg shadow-accent-500/30"
                             >
                                 Add Social Link
                             </button>
@@ -562,25 +578,25 @@ function AdminDashboard() {
 
                         {/* Current Links */}
                         <div>
-                            <h3 className="text-gray-300 font-medium mb-4">Current Links</h3>
+                            <h3 className="text-neutral-700 font-semibold mb-4">Current Links</h3>
                             <div className="space-y-3">
                                 {socialLinks.map((link) => (
                                     <div
                                         key={link._id}
-                                        className="flex items-center justify-between p-3 bg-gray-900/50 rounded-xl border border-gray-600/30"
+                                        className="flex items-center justify-between p-3 bg-neutral-50 rounded-xl border-2 border-neutral-200 hover:border-accent-300 transition-all duration-300"
                                     >
                                         <div className="flex items-center space-x-3">
-                                            <div className="text-gray-400">
+                                            <div className="text-neutral-600">
                                                 {getSocialIcon(link.name)}
                                             </div>
                                             <div>
-                                                <p className="text-white font-medium">{link.name}</p>
-                                                <p className="text-gray-400 text-sm truncate max-w-48">{link.url}</p>
+                                                <p className="text-neutral-800 font-semibold">{link.name}</p>
+                                                <p className="text-neutral-600 text-sm truncate max-w-48">{link.url}</p>
                                             </div>
                                         </div>
                                         <button
                                             onClick={() => handleDeleteSocialLink(link._id)}
-                                            className="text-red-400 hover:text-red-300 p-2 hover:bg-red-500/10 rounded-lg transition-all duration-300"
+                                            className="text-red-600 hover:text-red-700 p-2 hover:bg-red-50 rounded-lg transition-all duration-300"
                                         >
                                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -589,24 +605,24 @@ function AdminDashboard() {
                                     </div>
                                 ))}
                                 {socialLinks.length === 0 && (
-                                    <p className="text-gray-500 text-center py-8">No social links added yet.</p>
+                                    <p className="text-neutral-500 text-center py-8">No social links added yet.</p>
                                 )}
                             </div>
                         </div>
                     </div>
 
                     {/* Skills & Expertise Management */}
-                    <div className="bg-gray-800/50 backdrop-blur-sm rounded-2xl p-6 border border-gray-700/50 hover:border-gray-600/50 transition-all duration-300">
+                    <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-6 border-2 border-neutral-200 hover:border-primary-300 hover:shadow-xl transition-all duration-300">
                         <div className="flex items-center space-x-3 mb-6">
-                            <div className="w-10 h-10 bg-gradient-to-br from-indigo-600 to-purple-600 rounded-xl flex items-center justify-center">
+                            <div className="w-10 h-10 bg-gradient-to-br from-primary-600 to-primary-700 rounded-xl flex items-center justify-center shadow-lg shadow-primary-500/30">
                                 <svg className="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                                 </svg>
                             </div>
-                            <h2 className="text-xl font-bold text-white">Skills & Expertise</h2>
+                            <h2 className="text-xl font-bold text-neutral-800">Skills & Expertise</h2>
                             <button
                                 onClick={() => openSkillForm()}
-                                className="ml-auto inline-flex items-center space-x-2 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white px-4 py-2 rounded-xl font-medium transition-all duration-300 transform hover:scale-105"
+                                className="ml-auto inline-flex items-center space-x-2 bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-500 hover:to-primary-600 text-white px-4 py-2 rounded-xl font-medium transition-all duration-300 transform hover:scale-105 shadow-lg shadow-primary-500/30"
                             >
                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -617,24 +633,18 @@ function AdminDashboard() {
 
                         <div className="space-y-4">
                             {skills.map((skill) => (
-                                <div key={skill._id} className="bg-gray-900/50 rounded-xl p-4 border border-gray-600/30">
+                                <div key={skill._id} className="bg-neutral-50 rounded-xl p-4 border border-neutral-200 hover:border-primary-300 hover:shadow-md transition-all duration-300">
                                     <div className="flex justify-between items-start mb-3">
                                         <div className="flex-1">
-                                            <h3 className="font-medium text-white">{skill.name}</h3>
-                                            <div className="flex items-center space-x-2 mt-2">
-                                                <div className="flex-1 bg-gray-700 rounded-full h-2">
-                                                    <div
-                                                        className={`h-2 bg-gradient-to-r ${skill.color} rounded-full transition-all duration-300`}
-                                                        style={{ width: `${skill.level}%` }}
-                                                    ></div>
-                                                </div>
-                                                <span className="text-sm text-gray-400 min-w-[3rem]">{skill.level}%</span>
-                                            </div>
+                                            <h3 className="font-bold text-neutral-800 mb-1">{skill.name}</h3>
+                                            <p className="text-sm text-neutral-600 leading-relaxed">
+                                                {skill.description || 'No description provided'}
+                                            </p>
                                         </div>
                                         <div className="flex space-x-2 ml-4">
                                             <button
                                                 onClick={() => openSkillForm(skill)}
-                                                className="text-blue-400 hover:text-blue-300 transition-colors"
+                                                className="text-primary-600 hover:text-primary-700 hover:bg-primary-50 p-1.5 rounded-lg transition-colors"
                                             >
                                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
@@ -642,7 +652,7 @@ function AdminDashboard() {
                                             </button>
                                             <button
                                                 onClick={() => handleDeleteSkill(skill._id)}
-                                                className="text-red-400 hover:text-red-300 transition-colors"
+                                                className="text-red-600 hover:text-red-700 hover:bg-red-50 p-1.5 rounded-lg transition-colors"
                                             >
                                                 <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
@@ -653,77 +663,103 @@ function AdminDashboard() {
                                 </div>
                             ))}
                             {skills.length === 0 && (
-                                <p className="text-gray-500 text-center py-8">No skills added yet.</p>
+                                <p className="text-neutral-500 text-center py-8">No skills added yet.</p>
                             )}
                         </div>
                     </div>
                 </div>
 
                 {/* Statistics Management */}
-                <div className="bg-gray-800/50 backdrop-blur-sm rounded-2xl p-6 border border-gray-700/50 hover:border-gray-600/50 transition-all duration-300">
+                <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-6 border-2 border-neutral-200 hover:border-accent-300 hover:shadow-xl transition-all duration-300">
                     <div className="flex justify-between items-center mb-6">
                         <div className="flex items-center space-x-3">
-                            <div className="w-10 h-10 bg-gradient-to-br from-yellow-600 to-orange-600 rounded-xl flex items-center justify-center">
+                            <div className="w-10 h-10 bg-gradient-to-br from-accent-600 to-accent-700 rounded-xl flex items-center justify-center shadow-lg shadow-accent-500/30">
                                 <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
                                 </svg>
                             </div>
-                            <h2 className="text-xl font-bold text-white">Portfolio Statistics</h2>
+                            <h2 className="text-xl font-bold text-neutral-800">Portfolio Statistics</h2>
                         </div>
                         <button
-                            onClick={() => setIsStatisticsFormOpen(true)}
-                            className="inline-flex items-center space-x-2 bg-gradient-to-r from-yellow-600 to-orange-600 hover:from-yellow-500 hover:to-orange-500 text-white px-4 py-3 rounded-xl font-medium transition-all duration-300 transform hover:scale-105 hover:shadow-lg hover:shadow-yellow-500/25"
+                            onClick={() => openStatItemForm()}
+                            className="inline-flex items-center space-x-2 bg-gradient-to-r from-accent-600 to-accent-700 hover:from-accent-500 hover:to-accent-600 text-white px-4 py-3 rounded-xl font-medium transition-all duration-300 transform hover:scale-105 hover:shadow-lg hover:shadow-accent-500/30"
                         >
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
                             </svg>
-                            <span>Edit Statistics</span>
+                            <span>Add Statistic</span>
                         </button>
                     </div>
 
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-                        <div className="bg-gray-700/50 rounded-xl p-4">
-                            <div className="text-2xl font-bold text-yellow-400">{statistics.yearsExperience}+</div>
-                            <div className="text-gray-400 text-sm">Years Experience</div>
-                        </div>
-                        <div className="bg-gray-700/50 rounded-xl p-4">
-                            <div className="text-2xl font-bold text-green-400">{statistics.successRate}%</div>
-                            <div className="text-gray-400 text-sm">Success Rate</div>
-                        </div>
-                        <div className="bg-gray-700/50 rounded-xl p-4">
-                            <div className="text-2xl font-bold text-blue-400">{statistics.totalProjects}+</div>
-                            <div className="text-gray-400 text-sm">Total Projects</div>
-                        </div>
-                        <div className="bg-gray-700/50 rounded-xl p-4">
-                            <div className="text-2xl font-bold text-purple-400">{statistics.totalCategories}</div>
-                            <div className="text-gray-400 text-sm">Categories</div>
-                        </div>
-                        <div className="bg-gray-700/50 rounded-xl p-4">
-                            <div className="text-2xl font-bold text-indigo-400">{statistics.supportAvailability}</div>
-                            <div className="text-gray-400 text-sm">Support</div>
-                        </div>
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4">
+                        {statistics.items && statistics.items.length > 0 ? (
+                            statistics.items.sort((a, b) => a.order - b.order).map((item) => {
+                                const colorMap = {
+                                    'primary': 'text-primary-600',
+                                    'accent': 'text-accent-600',
+                                    'blue': 'text-blue-600',
+                                    'green': 'text-green-600',
+                                    'purple': 'text-purple-600',
+                                    'red': 'text-red-600',
+                                    'orange': 'text-orange-600',
+                                    'pink': 'text-pink-600'
+                                };
+                                const colorClass = colorMap[item.color] || 'text-primary-600';
+
+                                return (
+                                    <div key={item._id} className="bg-neutral-50 rounded-xl p-4 border border-neutral-200 hover:border-accent-300 hover:shadow-md transition-all duration-300 relative">
+                                        <div className={`text-2xl font-bold ${colorClass} mb-1`}>{item.value}</div>
+                                        <div className="text-neutral-600 text-sm mb-2">{item.label}</div>
+                                        <div className="absolute top-2 right-2 flex space-x-1">
+                                            <button
+                                                onClick={() => openStatItemForm(item)}
+                                                className="p-1.5 bg-white rounded-lg shadow-md hover:bg-primary-50 text-primary-600 transition-colors"
+                                                title="Edit"
+                                            >
+                                                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" />
+                                                </svg>
+                                            </button>
+                                            <button
+                                                onClick={() => handleDeleteStatItem(item._id)}
+                                                className="p-1.5 bg-white rounded-lg shadow-md hover:bg-red-50 text-red-600 transition-colors"
+                                                title="Delete"
+                                            >
+                                                <svg className="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                                                </svg>
+                                            </button>
+                                        </div>
+                                    </div>
+                                );
+                            })
+                        ) : (
+                            <div className="col-span-full text-center py-8 text-neutral-500">
+                                No statistics added yet. Click "Add Statistic" to create one.
+                            </div>
+                        )}
                     </div>
                 </div>
 
-                <div className="grid grid-cols-1 lg:grid-cols-1 gap-8">
+                <div className="grid grid-cols-1 lg:grid-cols-1 gap-8 mt-8">
                     {/* Projects Section */}
                     <div className="lg:col-span-1">
-                        <div className="bg-gray-800/50 backdrop-blur-sm rounded-2xl p-6 border border-gray-700/50 hover:border-gray-600/50 transition-all duration-300">
+                        <div className="bg-white/90 backdrop-blur-sm rounded-2xl p-6 border-2 border-neutral-200 hover:border-primary-300 hover:shadow-xl transition-all duration-300">
                             <div className="flex justify-between items-center mb-6">
                                 <div className="flex items-center space-x-3">
-                                    <div className="w-10 h-10 bg-gradient-to-br from-green-600 to-emerald-600 rounded-xl flex items-center justify-center">
+                                    <div className="w-10 h-10 bg-gradient-to-br from-primary-600 to-primary-700 rounded-xl flex items-center justify-center shadow-lg shadow-primary-500/30">
                                         <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10" />
                                         </svg>
                                     </div>
-                                    <h2 className="text-xl font-semibold text-white">Projects Management</h2>
+                                    <h2 className="text-xl font-semibold text-neutral-800">Projects Management</h2>
                                 </div>
                                 <button
                                     onClick={() => {
                                         setEditingProject(null);
                                         setIsProjectFormOpen(true);
                                     }}
-                                    className="inline-flex items-center space-x-2 bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 text-white px-4 py-3 rounded-xl font-medium transition-all duration-300 transform hover:scale-105 hover:shadow-lg hover:shadow-green-500/25"
+                                    className="inline-flex items-center space-x-2 bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-500 hover:to-primary-600 text-white px-4 py-3 rounded-xl font-medium transition-all duration-300 transform hover:scale-105 hover:shadow-lg hover:shadow-primary-500/30"
                                 >
                                     <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
@@ -746,12 +782,12 @@ function AdminDashboard() {
             {/* Profile Form Modal */}
             {isProfileFormOpen && (
                 <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-                    <div className="bg-gray-800 rounded-2xl p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+                    <div className="bg-white rounded-2xl p-6 w-full max-w-2xl max-h-[90vh] overflow-y-auto shadow-2xl border border-neutral-200">
                         <div className="flex justify-between items-center mb-6">
-                            <h3 className="text-xl font-bold text-white">Edit Profile</h3>
+                            <h3 className="text-xl font-bold text-neutral-800">Edit Profile</h3>
                             <button
                                 onClick={() => setIsProfileFormOpen(false)}
-                                className="text-gray-400 hover:text-white"
+                                className="text-neutral-400 hover:text-neutral-600 transition-colors"
                             >
                                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -761,67 +797,67 @@ function AdminDashboard() {
 
                         <form onSubmit={handleUpdateProfile} className="space-y-4">
                             <div>
-                                <label className="block text-sm font-medium text-gray-300 mb-2">Name</label>
+                                <label className="block text-sm font-medium text-neutral-700 mb-2">Name</label>
                                 <input
                                     type="text"
                                     value={profile.name}
                                     onChange={(e) => setProfile(prev => ({ ...prev, name: e.target.value }))}
-                                    className="w-full px-4 py-3 bg-gray-900/50 border border-gray-600/50 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                    className="w-full px-4 py-3 bg-neutral-50 border border-neutral-300 rounded-xl text-neutral-800 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
                                     placeholder="Your full name"
                                 />
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-300 mb-2">Bio (Homepage Description)</label>
+                                <label className="block text-sm font-medium text-neutral-700 mb-2">Bio (Homepage Description)</label>
                                 <textarea
                                     value={profile.bio}
                                     onChange={(e) => setProfile(prev => ({ ...prev, bio: e.target.value }))}
                                     rows={3}
-                                    className="w-full px-4 py-3 bg-gray-900/50 border border-gray-600/50 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-none"
+                                    className="w-full px-4 py-3 bg-neutral-50 border border-neutral-300 rounded-xl text-neutral-800 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent resize-none transition-all"
                                     placeholder="A brief and catchy description for your homepage..."
                                 />
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-300 mb-2">Email</label>
+                                <label className="block text-sm font-medium text-neutral-700 mb-2">Email</label>
                                 <input
                                     type="email"
                                     value={profile.email}
                                     onChange={(e) => setProfile(prev => ({ ...prev, email: e.target.value }))}
-                                    className="w-full px-4 py-3 bg-gray-900/50 border border-gray-600/50 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                    className="w-full px-4 py-3 bg-neutral-50 border border-neutral-300 rounded-xl text-neutral-800 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
                                     placeholder="your@email.com"
                                 />
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-300 mb-2">Phone</label>
+                                <label className="block text-sm font-medium text-neutral-700 mb-2">Phone</label>
                                 <input
                                     type="tel"
                                     value={profile.phone}
                                     onChange={(e) => setProfile(prev => ({ ...prev, phone: e.target.value }))}
-                                    className="w-full px-4 py-3 bg-gray-900/50 border border-gray-600/50 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                    className="w-full px-4 py-3 bg-neutral-50 border border-neutral-300 rounded-xl text-neutral-800 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
                                     placeholder="+1 (555) 123-4567"
                                 />
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-300 mb-2">Location</label>
+                                <label className="block text-sm font-medium text-neutral-700 mb-2">Location</label>
                                 <input
                                     type="text"
                                     value={profile.location}
                                     onChange={(e) => setProfile(prev => ({ ...prev, location: e.target.value }))}
-                                    className="w-full px-4 py-3 bg-gray-900/50 border border-gray-600/50 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                    className="w-full px-4 py-3 bg-neutral-50 border border-neutral-300 rounded-xl text-neutral-800 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
                                     placeholder="City, Country"
                                 />
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-300 mb-2">Description (About Page)</label>
+                                <label className="block text-sm font-medium text-neutral-700 mb-2">Description (About Page)</label>
                                 <textarea
                                     value={profile.description}
                                     onChange={(e) => setProfile(prev => ({ ...prev, description: e.target.value }))}
                                     rows={4}
-                                    className="w-full px-4 py-3 bg-gray-900/50 border border-gray-600/50 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent resize-none"
+                                    className="w-full px-4 py-3 bg-neutral-50 border border-neutral-300 rounded-xl text-neutral-800 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent resize-none transition-all"
                                     placeholder="Detailed information about your skills and experience..."
                                 />
                             </div>
@@ -829,14 +865,14 @@ function AdminDashboard() {
                             <div className="flex space-x-4 pt-4">
                                 <button
                                     type="submit"
-                                    className="flex-1 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white px-6 py-3 rounded-xl font-medium transition-all duration-300"
+                                    className="flex-1 bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-500 hover:to-primary-600 text-white px-6 py-3 rounded-xl font-medium transition-all duration-300 shadow-lg shadow-primary-500/30"
                                 >
                                     Save Changes
                                 </button>
                                 <button
                                     type="button"
                                     onClick={() => setIsProfileFormOpen(false)}
-                                    className="flex-1 bg-gray-600 hover:bg-gray-500 text-white px-6 py-3 rounded-xl font-medium transition-all duration-300"
+                                    className="flex-1 bg-neutral-500 hover:bg-neutral-600 text-white px-6 py-3 rounded-xl font-medium transition-all duration-300"
                                 >
                                     Cancel
                                 </button>
@@ -849,14 +885,14 @@ function AdminDashboard() {
             {/* Skills Form Modal */}
             {isSkillFormOpen && (
                 <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
-                    <div className="bg-gray-800 rounded-2xl p-6 w-full max-w-md">
+                    <div className="bg-white rounded-2xl p-6 w-full max-w-md shadow-2xl border border-neutral-200">
                         <div className="flex justify-between items-center mb-6">
-                            <h3 className="text-xl font-bold text-white">
+                            <h3 className="text-xl font-bold text-neutral-800">
                                 {editingSkill ? 'Edit Skill' : 'Add New Skill'}
                             </h3>
                             <button
                                 onClick={closeSkillForm}
-                                className="text-gray-400 hover:text-white"
+                                className="text-neutral-400 hover:text-neutral-600 transition-colors"
                             >
                                 <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
@@ -866,60 +902,54 @@ function AdminDashboard() {
 
                         <form onSubmit={editingSkill ? handleUpdateSkill : handleCreateSkill} className="space-y-4">
                             <div>
-                                <label className="block text-sm font-medium text-gray-300 mb-2">Skill Name</label>
+                                <label className="block text-sm font-medium text-neutral-700 mb-2">Skill Name</label>
                                 <input
                                     type="text"
                                     value={newSkill.name}
                                     onChange={(e) => setNewSkill(prev => ({ ...prev, name: e.target.value }))}
-                                    className="w-full px-4 py-3 bg-gray-900/50 border border-gray-600/50 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
+                                    className="w-full px-4 py-3 bg-neutral-50 border border-neutral-300 rounded-xl text-neutral-800 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
                                     placeholder="e.g., Frontend Development"
                                     required
                                 />
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-300 mb-2">
-                                    Level: {newSkill.level}%
-                                </label>
-                                <input
-                                    type="range"
-                                    min="0"
-                                    max="100"
-                                    value={newSkill.level}
-                                    onChange={(e) => setNewSkill(prev => ({ ...prev, level: parseInt(e.target.value) }))}
-                                    className="w-full h-2 bg-gray-700 rounded-lg appearance-none cursor-pointer"
+                                <label className="block text-sm font-medium text-neutral-700 mb-2">Description</label>
+                                <textarea
+                                    value={newSkill.description}
+                                    onChange={(e) => setNewSkill(prev => ({ ...prev, description: e.target.value }))}
+                                    rows={3}
+                                    className="w-full px-4 py-3 bg-neutral-50 border border-neutral-300 rounded-xl text-neutral-800 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent resize-none transition-all"
+                                    placeholder="Describe your expertise in this skill..."
+                                    required
                                 />
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-300 mb-2">Color Theme</label>
-                                <select
-                                    value={newSkill.color}
-                                    onChange={(e) => setNewSkill(prev => ({ ...prev, color: e.target.value }))}
-                                    className="w-full px-4 py-3 bg-gray-900/50 border border-gray-600/50 rounded-xl text-white focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-transparent"
-                                >
-                                    <option value="from-blue-500 to-blue-600">Blue</option>
-                                    <option value="from-green-500 to-green-600">Green</option>
-                                    <option value="from-purple-500 to-purple-600">Purple</option>
-                                    <option value="from-pink-500 to-pink-600">Pink</option>
-                                    <option value="from-yellow-500 to-yellow-600">Yellow</option>
-                                    <option value="from-red-500 to-red-600">Red</option>
-                                    <option value="from-indigo-500 to-indigo-600">Indigo</option>
-                                    <option value="from-cyan-500 to-cyan-600">Cyan</option>
-                                </select>
+                                <label className="block text-sm font-medium text-neutral-700 mb-2">
+                                    Link <span className="text-neutral-500 text-xs">(Optional)</span>
+                                </label>
+                                <input
+                                    type="url"
+                                    value={newSkill.link}
+                                    onChange={(e) => setNewSkill(prev => ({ ...prev, link: e.target.value }))}
+                                    className="w-full px-4 py-3 bg-neutral-50 border border-neutral-300 rounded-xl text-neutral-800 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all"
+                                    placeholder="https://example.com/learn-more"
+                                />
+                                <p className="text-xs text-neutral-500 mt-1">This will create a clickable button on the client side</p>
                             </div>
 
                             <div className="flex space-x-4 pt-4">
                                 <button
                                     type="submit"
-                                    className="flex-1 bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white px-6 py-3 rounded-xl font-medium transition-all duration-300"
+                                    className="flex-1 bg-gradient-to-r from-primary-600 to-primary-700 hover:from-primary-500 hover:to-primary-600 text-white px-6 py-3 rounded-xl font-medium transition-all duration-300 shadow-lg shadow-primary-500/30"
                                 >
                                     {editingSkill ? 'Update Skill' : 'Add Skill'}
                                 </button>
                                 <button
                                     type="button"
                                     onClick={closeSkillForm}
-                                    className="flex-1 bg-gray-600 hover:bg-gray-500 text-white px-6 py-3 rounded-xl font-medium transition-all duration-300"
+                                    className="flex-1 bg-neutral-500 hover:bg-neutral-600 text-white px-6 py-3 rounded-xl font-medium transition-all duration-300"
                                 >
                                     Cancel
                                 </button>
@@ -932,86 +962,78 @@ function AdminDashboard() {
             {/* Statistics Form Modal */}
             {isStatisticsFormOpen && (
                 <div className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-                    <div className="bg-gray-800 rounded-2xl p-6 w-full max-w-md border border-gray-700">
-                        <h3 className="text-xl font-bold text-white mb-6">Edit Portfolio Statistics</h3>
-                        <form onSubmit={handleUpdateStatistics} className="space-y-4">
+                    <div className="bg-white rounded-2xl p-6 w-full max-w-md border border-neutral-200 shadow-2xl">
+                        <div className="flex justify-between items-center mb-6">
+                            <h3 className="text-xl font-bold text-neutral-800">
+                                {editingStatItem ? 'Edit Statistic' : 'Add New Statistic'}
+                            </h3>
+                            <button
+                                onClick={closeStatItemForm}
+                                className="text-neutral-400 hover:text-neutral-600 transition-colors"
+                            >
+                                <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                                </svg>
+                            </button>
+                        </div>
+
+                        <form onSubmit={editingStatItem ? handleUpdateStatItem : handleCreateStatItem} className="space-y-4">
                             <div>
-                                <label className="block text-gray-300 text-sm font-medium mb-2">
-                                    Years Experience
-                                </label>
-                                <input
-                                    type="number"
-                                    min="0"
-                                    value={statistics.yearsExperience}
-                                    onChange={(e) => setStatistics({ ...statistics, yearsExperience: Number(e.target.value) })}
-                                    className="w-full p-3 bg-gray-700 border border-gray-600 rounded-xl text-white placeholder-gray-400 focus:border-yellow-500 focus:ring-2 focus:ring-yellow-500/20 outline-none transition-all duration-300"
-                                    required
-                                />
-                            </div>
-                            <div>
-                                <label className="block text-gray-300 text-sm font-medium mb-2">
-                                    Success Rate (%)
-                                </label>
-                                <input
-                                    type="number"
-                                    min="0"
-                                    max="100"
-                                    value={statistics.successRate}
-                                    onChange={(e) => setStatistics({ ...statistics, successRate: Number(e.target.value) })}
-                                    className="w-full p-3 bg-gray-700 border border-gray-600 rounded-xl text-white placeholder-gray-400 focus:border-yellow-500 focus:ring-2 focus:ring-yellow-500/20 outline-none transition-all duration-300"
-                                    required
-                                />
-                            </div>
-                            <div>
-                                <label className="block text-gray-300 text-sm font-medium mb-2">
-                                    Total Projects
-                                </label>
-                                <input
-                                    type="number"
-                                    min="0"
-                                    value={statistics.totalProjects}
-                                    onChange={(e) => setStatistics({ ...statistics, totalProjects: Number(e.target.value) })}
-                                    className="w-full p-3 bg-gray-700 border border-gray-600 rounded-xl text-white placeholder-gray-400 focus:border-yellow-500 focus:ring-2 focus:ring-yellow-500/20 outline-none transition-all duration-300"
-                                    required
-                                />
-                            </div>
-                            <div>
-                                <label className="block text-gray-300 text-sm font-medium mb-2">
-                                    Total Categories
-                                </label>
-                                <input
-                                    type="number"
-                                    min="0"
-                                    value={statistics.totalCategories}
-                                    onChange={(e) => setStatistics({ ...statistics, totalCategories: Number(e.target.value) })}
-                                    className="w-full p-3 bg-gray-700 border border-gray-600 rounded-xl text-white placeholder-gray-400 focus:border-yellow-500 focus:ring-2 focus:ring-yellow-500/20 outline-none transition-all duration-300"
-                                    required
-                                />
-                            </div>
-                            <div>
-                                <label className="block text-gray-300 text-sm font-medium mb-2">
-                                    Support Availability
+                                <label className="block text-neutral-700 text-sm font-medium mb-2">
+                                    Label *
                                 </label>
                                 <input
                                     type="text"
-                                    value={statistics.supportAvailability}
-                                    onChange={(e) => setStatistics({ ...statistics, supportAvailability: e.target.value })}
-                                    className="w-full p-3 bg-gray-700 border border-gray-600 rounded-xl text-white placeholder-gray-400 focus:border-yellow-500 focus:ring-2 focus:ring-yellow-500/20 outline-none transition-all duration-300"
-                                    placeholder="e.g., 24/7, Business Hours"
+                                    value={newStatItem.label}
+                                    onChange={(e) => setNewStatItem({ ...newStatItem, label: e.target.value })}
+                                    className="w-full p-3 bg-neutral-50 border border-neutral-300 rounded-xl text-neutral-800 placeholder-neutral-400 focus:border-accent-500 focus:ring-2 focus:ring-accent-500/20 outline-none transition-all duration-300"
+                                    placeholder="e.g., Years Experience, Success Rate"
                                     required
                                 />
+                            </div>
+                            <div>
+                                <label className="block text-neutral-700 text-sm font-medium mb-2">
+                                    Value *
+                                </label>
+                                <input
+                                    type="text"
+                                    value={newStatItem.value}
+                                    onChange={(e) => setNewStatItem({ ...newStatItem, value: e.target.value })}
+                                    className="w-full p-3 bg-neutral-50 border border-neutral-300 rounded-xl text-neutral-800 placeholder-neutral-400 focus:border-accent-500 focus:ring-2 focus:ring-accent-500/20 outline-none transition-all duration-300"
+                                    placeholder="e.g., 5+, 100%, 24/7"
+                                    required
+                                />
+                            </div>
+                            <div>
+                                <label className="block text-neutral-700 text-sm font-medium mb-2">
+                                    Color
+                                </label>
+                                <select
+                                    value={newStatItem.color}
+                                    onChange={(e) => setNewStatItem({ ...newStatItem, color: e.target.value })}
+                                    className="w-full p-3 bg-neutral-50 border border-neutral-300 rounded-xl text-neutral-800 focus:border-accent-500 focus:ring-2 focus:ring-accent-500/20 outline-none transition-all duration-300"
+                                >
+                                    <option value="primary">Primary (Sage Green)</option>
+                                    <option value="accent">Accent (Gold)</option>
+                                    <option value="blue">Blue</option>
+                                    <option value="green">Green</option>
+                                    <option value="purple">Purple</option>
+                                    <option value="red">Red</option>
+                                    <option value="orange">Orange</option>
+                                    <option value="pink">Pink</option>
+                                </select>
                             </div>
                             <div className="flex space-x-3 pt-4">
                                 <button
                                     type="submit"
-                                    className="flex-1 bg-gradient-to-r from-yellow-600 to-orange-600 hover:from-yellow-500 hover:to-orange-500 text-white px-6 py-3 rounded-xl font-medium transition-all duration-300"
+                                    className="flex-1 bg-gradient-to-r from-accent-600 to-accent-700 hover:from-accent-500 hover:to-accent-600 text-white px-6 py-3 rounded-xl font-medium transition-all duration-300 shadow-lg shadow-accent-500/30"
                                 >
-                                    Update Statistics
+                                    {editingStatItem ? 'Update Statistic' : 'Add Statistic'}
                                 </button>
                                 <button
                                     type="button"
-                                    onClick={() => setIsStatisticsFormOpen(false)}
-                                    className="flex-1 bg-gray-600 hover:bg-gray-500 text-white px-6 py-3 rounded-xl font-medium transition-all duration-300"
+                                    onClick={closeStatItemForm}
+                                    className="flex-1 bg-neutral-500 hover:bg-neutral-600 text-white px-6 py-3 rounded-xl font-medium transition-all duration-300"
                                 >
                                     Cancel
                                 </button>

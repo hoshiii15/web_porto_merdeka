@@ -24,7 +24,7 @@ mongoose.connection.once('open', () => {
 
 // Multer memory storage to handle files in memory before storing in GridFS
 const storage = multer.memoryStorage();
-const upload = multer({ 
+const upload = multer({
     storage,
     limits: {
         fileSize: 5 * 1024 * 1024 // 5MB limit
@@ -46,7 +46,7 @@ const uploadToGridFS = async (req, res, next) => {
     }
 
     const filename = `${Date.now()}-${req.file.originalname.replace(/\s+/g, '-')}`;
-    
+
     try {
         const uploadStream = gfsBucket.openUploadStream(filename, {
             metadata: {
@@ -56,7 +56,7 @@ const uploadToGridFS = async (req, res, next) => {
         });
 
         uploadStream.end(req.file.buffer);
-        
+
         uploadStream.on('finish', () => {
             req.file.filename = filename;
             req.file.id = uploadStream.id;
@@ -75,20 +75,20 @@ const uploadToGridFS = async (req, res, next) => {
 router.get('/image/:filename', async (req, res) => {
     try {
         const files = await gfsBucket.find({ filename: req.params.filename }).toArray();
-        
+
         if (!files || files.length === 0) {
             return res.status(404).json({ message: 'Image not found' });
         }
 
         const file = files[0];
-        
+
         // Set proper content type
         res.set('Content-Type', file.metadata?.contentType || 'image/jpeg');
-        
+
         // Create download stream
         const downloadStream = gfsBucket.openDownloadStreamByName(req.params.filename);
         downloadStream.pipe(res);
-        
+
         downloadStream.on('error', (error) => {
             res.status(404).json({ message: 'Image not found' });
         });

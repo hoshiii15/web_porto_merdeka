@@ -133,33 +133,40 @@ export default function AdminRegister() {
     };
 
     return (
-        <div className="min-h-screen bg-gradient-to-br from-gray-900 via-blue-900/20 to-purple-900/20 flex items-center justify-center relative overflow-hidden">
+        <div className="min-h-screen bg-gradient-to-br from-neutral-50 via-white to-neutral-100 flex items-center justify-center relative overflow-hidden">
             {/* Background Decorations */}
             <div className="absolute inset-0 overflow-hidden">
-                <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-3xl animate-pulse"></div>
-                <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-purple-500/10 rounded-full blur-3xl animate-pulse delay-1000"></div>
-                <div className="absolute top-3/4 left-3/4 w-72 h-72 bg-cyan-500/10 rounded-full blur-3xl animate-pulse delay-2000"></div>
+                <div className="absolute top-1/4 left-1/4 w-96 h-96 bg-primary-200/30 rounded-full blur-3xl animate-pulse"></div>
+                <div className="absolute bottom-1/4 right-1/4 w-80 h-80 bg-accent-200/30 rounded-full blur-3xl animate-pulse delay-1000"></div>
+                <div className="absolute top-3/4 left-3/4 w-72 h-72 bg-primary-300/20 rounded-full blur-3xl animate-pulse delay-2000"></div>
+
+                {/* Geometric patterns */}
+                <div className="absolute top-10 left-20 w-20 h-20 border-2 border-accent-200/40 rotate-45"></div>
+                <div className="absolute bottom-20 right-20 w-24 h-24 border-2 border-primary-200/40 rounded-full"></div>
+                <div className="absolute top-1/2 left-10 w-16 h-16 bg-accent-100/50 rounded-lg rotate-12"></div>
             </div>
 
             <div className="relative z-10 w-full max-w-md mx-auto p-6">
                 <div className={`transition-all duration-1000 ease-out ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
                     {/* Header */}
                     <div className="text-center mb-8">
-                        <div className="inline-flex items-center justify-center w-16 h-16 bg-gradient-to-br from-green-600 to-emerald-600 rounded-2xl mb-4 shadow-lg shadow-green-500/25">
-                            <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <div className="inline-flex items-center justify-center w-20 h-20 bg-gradient-to-br from-accent-600 to-accent-700 rounded-2xl mb-6 shadow-xl shadow-accent-500/30 transform hover:scale-105 transition-transform duration-300">
+                            <svg className="w-10 h-10 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
                             </svg>
                         </div>
-                        <h1 className="text-3xl font-bold text-white mb-2">Create Admin Account</h1>
-                        <p className="text-gray-400">Set up your admin credentials</p>
+                        <h1 className="text-4xl font-bold bg-gradient-to-r from-primary-700 to-accent-600 bg-clip-text text-transparent mb-3">
+                            Create Admin Account
+                        </h1>
+                        <p className="text-neutral-600 text-lg">Set up your admin credentials</p>
                     </div>
 
                     {/* Registration Form */}
-                    <div className="bg-gray-800/50 backdrop-blur-xl rounded-2xl p-8 border border-gray-700/50 shadow-2xl">
+                    <div className="bg-white/80 backdrop-blur-xl rounded-2xl p-8 border-2 border-neutral-200 shadow-2xl shadow-accent-500/10">
                         <form onSubmit={handleSubmit} className="space-y-6">
                             {/* Username Field */}
                             <div className="space-y-2">
-                                <label htmlFor="username" className="block text-sm font-medium text-gray-300">
+                                <label htmlFor="username" className="block text-sm font-semibold text-neutral-700">
                                     Username
                                 </label>
                                 <div className="relative">
@@ -168,13 +175,13 @@ export default function AdminRegister() {
                                         name="username"
                                         type="text"
                                         required
-                                        className="w-full px-4 py-3 bg-gray-900/50 border border-gray-600/50 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-300"
+                                        className="w-full px-4 py-3.5 bg-neutral-50 border-2 border-neutral-300 rounded-xl text-neutral-800 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-accent-500 transition-all duration-300"
                                         placeholder="Enter your username"
                                         value={formData.username}
                                         onChange={handleInputChange}
                                     />
-                                    <div className="absolute inset-y-0 right-0 pr-3 flex items-center">
-                                        <svg className="w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
+                                        <svg className="w-5 h-5 text-neutral-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
                                         </svg>
                                     </div>
@@ -183,7 +190,7 @@ export default function AdminRegister() {
 
                             {/* Password Field */}
                             <div className="space-y-2">
-                                <label htmlFor="password" className="block text-sm font-medium text-gray-300">
+                                <label htmlFor="password" className="block text-sm font-semibold text-neutral-700">
                                     Password
                                 </label>
                                 <div className="relative">
@@ -192,7 +199,7 @@ export default function AdminRegister() {
                                         name="password"
                                         type={showPassword ? 'text' : 'password'}
                                         required
-                                        className="w-full px-4 py-3 bg-gray-900/50 border border-gray-600/50 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-300"
+                                        className="w-full px-4 py-3.5 bg-neutral-50 border-2 border-neutral-300 rounded-xl text-neutral-800 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-accent-500 transition-all duration-300"
                                         placeholder="Enter your password"
                                         value={formData.password}
                                         onChange={handleInputChange}
@@ -200,7 +207,7 @@ export default function AdminRegister() {
                                     <button
                                         type="button"
                                         onClick={() => setShowPassword(!showPassword)}
-                                        className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-white transition-colors"
+                                        className="absolute inset-y-0 right-0 pr-3 flex items-center text-neutral-400 hover:text-accent-600 transition-colors"
                                     >
                                         {showPassword ? (
                                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -219,14 +226,14 @@ export default function AdminRegister() {
                                 {formData.password && (
                                     <div className="mt-2">
                                         <div className="flex justify-between items-center mb-1">
-                                            <span className="text-xs text-gray-400">Password strength</span>
-                                            <span className={`text-xs font-medium ${passwordStrength.score <= 2 ? 'text-red-400' :
-                                                    passwordStrength.score <= 4 ? 'text-yellow-400' : 'text-green-400'
+                                            <span className="text-xs text-neutral-600 font-medium">Password strength</span>
+                                            <span className={`text-xs font-semibold ${passwordStrength.score <= 2 ? 'text-red-600' :
+                                                passwordStrength.score <= 4 ? 'text-yellow-600' : 'text-green-600'
                                                 }`}>
                                                 {passwordStrength.feedback}
                                             </span>
                                         </div>
-                                        <div className="w-full bg-gray-700 rounded-full h-2">
+                                        <div className="w-full bg-neutral-200 rounded-full h-2">
                                             <div
                                                 className={`h-2 rounded-full transition-all duration-300 ${getPasswordStrengthColor()}`}
                                                 style={{ width: `${(passwordStrength.score / 6) * 100}%` }}
@@ -238,7 +245,7 @@ export default function AdminRegister() {
 
                             {/* Confirm Password Field */}
                             <div className="space-y-2">
-                                <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-300">
+                                <label htmlFor="confirmPassword" className="block text-sm font-semibold text-neutral-700">
                                     Confirm Password
                                 </label>
                                 <div className="relative">
@@ -247,7 +254,7 @@ export default function AdminRegister() {
                                         name="confirmPassword"
                                         type={showConfirmPassword ? 'text' : 'password'}
                                         required
-                                        className="w-full px-4 py-3 bg-gray-900/50 border border-gray-600/50 rounded-xl text-white placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-green-500 focus:border-transparent transition-all duration-300"
+                                        className="w-full px-4 py-3.5 bg-neutral-50 border-2 border-neutral-300 rounded-xl text-neutral-800 placeholder-neutral-400 focus:outline-none focus:ring-2 focus:ring-accent-500 focus:border-accent-500 transition-all duration-300"
                                         placeholder="Confirm your password"
                                         value={formData.confirmPassword}
                                         onChange={handleInputChange}
@@ -255,7 +262,7 @@ export default function AdminRegister() {
                                     <button
                                         type="button"
                                         onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                                        className="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-white transition-colors"
+                                        className="absolute inset-y-0 right-0 pr-3 flex items-center text-neutral-400 hover:text-accent-600 transition-colors"
                                     >
                                         {showConfirmPassword ? (
                                             <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -275,17 +282,17 @@ export default function AdminRegister() {
                                     <div className="flex items-center space-x-2 mt-1">
                                         {formData.password === formData.confirmPassword ? (
                                             <>
-                                                <svg className="w-4 h-4 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <svg className="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                                                 </svg>
-                                                <span className="text-xs text-green-400">Passwords match</span>
+                                                <span className="text-xs text-green-600 font-medium">Passwords match</span>
                                             </>
                                         ) : (
                                             <>
-                                                <svg className="w-4 h-4 text-red-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                                <svg className="w-4 h-4 text-red-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
                                                 </svg>
-                                                <span className="text-xs text-red-400">Passwords don't match</span>
+                                                <span className="text-xs text-red-600 font-medium">Passwords don't match</span>
                                             </>
                                         )}
                                     </div>
@@ -294,24 +301,24 @@ export default function AdminRegister() {
 
                             {/* Error Message */}
                             {error && (
-                                <div className="bg-red-500/10 border border-red-500/50 text-red-400 px-4 py-3 rounded-xl backdrop-blur-sm">
+                                <div className="bg-red-50 border-2 border-red-300 text-red-700 px-4 py-3 rounded-xl">
                                     <div className="flex items-center space-x-2">
-                                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                                         </svg>
-                                        <span className="text-sm">{error}</span>
+                                        <span className="text-sm font-medium">{error}</span>
                                     </div>
                                 </div>
                             )}
 
                             {/* Success Message */}
                             {success && (
-                                <div className="bg-green-500/10 border border-green-500/50 text-green-400 px-4 py-3 rounded-xl backdrop-blur-sm">
+                                <div className="bg-green-50 border-2 border-green-300 text-green-700 px-4 py-3 rounded-xl">
                                     <div className="flex items-center space-x-2">
-                                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <svg className="w-5 h-5 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M5 13l4 4L19 7" />
                                         </svg>
-                                        <span className="text-sm">{success}</span>
+                                        <span className="text-sm font-medium">{success}</span>
                                     </div>
                                 </div>
                             )}
@@ -320,7 +327,7 @@ export default function AdminRegister() {
                             <button
                                 type="submit"
                                 disabled={isLoading || formData.password !== formData.confirmPassword}
-                                className="group relative w-full flex justify-center items-center py-3 px-4 border border-transparent text-sm font-medium rounded-xl text-white bg-gradient-to-r from-green-600 to-emerald-600 hover:from-green-500 hover:to-emerald-500 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 transform hover:scale-105 hover:shadow-lg hover:shadow-green-500/25"
+                                className="group relative w-full flex justify-center items-center py-3.5 px-4 border-2 border-transparent text-base font-semibold rounded-xl text-white bg-gradient-to-r from-accent-600 to-accent-700 hover:from-accent-700 hover:to-accent-800 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-accent-500 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300 transform hover:scale-105 hover:shadow-xl hover:shadow-accent-500/30"
                             >
                                 {isLoading ? (
                                     <>
@@ -333,7 +340,7 @@ export default function AdminRegister() {
                                 ) : (
                                     <>
                                         <span>Create Admin Account</span>
-                                        <svg className="ml-2 w-4 h-4 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <svg className="ml-2 w-5 h-5 transform group-hover:translate-x-1 transition-transform" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 8l4 4m0 0l-4 4m4-4H3" />
                                         </svg>
                                     </>
@@ -344,21 +351,21 @@ export default function AdminRegister() {
 
                     {/* Footer Links */}
                     <div className="text-center space-y-4 mt-8">
-                        <p className="text-sm text-gray-400">
+                        <p className="text-sm text-neutral-600">
                             Already have an admin account?{' '}
-                            <Link href="/admin/login" className="text-green-400 hover:text-green-300 font-medium transition-colors">
+                            <Link href="/admin/login" className="text-accent-600 hover:text-accent-700 font-semibold transition-colors">
                                 Sign in here
                             </Link>
                         </p>
 
-                        <div className="flex items-center justify-center space-x-4 text-xs text-gray-500">
+                        <div className="flex items-center justify-center space-x-4 text-xs text-neutral-500">
                             <span className="flex items-center space-x-1">
                                 <span>Backend:</span>
-                                <span className="font-mono bg-gray-800/50 px-2 py-1 rounded">{api}</span>
+                                <span className="font-mono bg-neutral-200 px-2 py-1 rounded">{api}</span>
                             </span>
                         </div>
 
-                        <Link href="/" className="inline-flex items-center space-x-2 text-gray-400 hover:text-white transition-colors">
+                        <Link href="/" className="inline-flex items-center space-x-2 text-neutral-600 hover:text-primary-700 transition-colors font-medium">
                             <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 19l-7-7 7-7" />
                             </svg>

@@ -10,10 +10,10 @@ const Footer = ({ profile }) => {
 
     useEffect(() => {
         fetchSocialLinks();
-        
+
         // Throttle function for smooth scroll performance
         let ticking = false;
-        
+
         // Enhanced scroll tracking for line animation
         const handleScroll = () => {
             if (!ticking) {
@@ -26,29 +26,29 @@ const Footer = ({ profile }) => {
 
                     const rect = footer.getBoundingClientRect();
                     const windowHeight = window.innerHeight;
-                    
+
                     // Calculate how much of the footer is visible with more gradual progression
                     const footerTop = rect.top;
                     const footerHeight = rect.height;
-                    
+
                     // Start animation when footer is 50% into view, complete when fully visible
                     const startPoint = windowHeight * 0.8; // Start when footer is 80% down the viewport
                     const endPoint = windowHeight * 0.2;   // Complete when footer is 20% from top
-                    
+
                     let visibilityRatio = 0;
                     if (footerTop <= startPoint) {
                         const progress = Math.max(0, startPoint - footerTop);
                         const totalDistance = startPoint - endPoint;
                         visibilityRatio = Math.min(progress / totalDistance, 1);
                     }
-                    
+
                     // Apply easing function for smoother animation
                     const easedRatio = 1 - Math.pow(1 - visibilityRatio, 3); // Cubic ease-out
-                    
+
                     // Animate line width from 0% to 100% with smoother progression
                     const newLineWidth = easedRatio * 100;
                     setLineWidth(newLineWidth);
-                    
+
                     ticking = false;
                 });
                 ticking = true;
@@ -76,7 +76,7 @@ const Footer = ({ profile }) => {
 
         // Add scroll listener for dynamic line width
         window.addEventListener('scroll', handleScroll, { passive: true });
-        
+
         // Initial check
         handleScroll();
 
@@ -156,56 +156,28 @@ const Footer = ({ profile }) => {
     ];
 
     return (
-        <footer id="footer" className="relative bg-gradient-to-br from-gray-900 via-gray-900 to-black border-t border-gray-800/50 overflow-hidden">
-            {/* Enhanced Background Decorations */}
+        <footer id="footer" className="relative bg-gradient-to-br from-neutral-900 via-primary-900 to-neutral-900 border-t border-neutral-700 overflow-hidden">
+            {/* Background Decorations */}
             <div className="absolute inset-0 overflow-hidden">
-                <div className="absolute -top-24 -left-24 w-96 h-96 bg-blue-500/5 rounded-full blur-3xl animate-morphing-blob"></div>
-                <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-purple-500/5 rounded-full blur-3xl animate-morphing-blob" style={{ animationDelay: '3s' }}></div>
-                
-                {/* Wave pattern */}
-                <div className="absolute top-0 left-0 w-full">
-                    <svg className="w-full h-20" viewBox="0 0 1200 120" preserveAspectRatio="none">
-                        <path d="M0,0V6c0,21.6,291,111.46,741,110.26,445.39-1.2,459-108.75,459-110.26V0Z" className="fill-gray-800/30 animate-pulse"></path>
-                    </svg>
-                </div>
-                
-                {/* Floating tech elements */}
-                <div className="absolute top-20 right-20 animate-float" style={{ animationDelay: '1s' }}>
-                    <div className="w-8 h-8 text-blue-400/20">
-                        <svg fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/>
-                        </svg>
-                    </div>
-                </div>
-                
-                <div className="absolute bottom-20 left-20 animate-orbit" style={{ animationDuration: '25s' }}>
-                    <div className="w-6 h-6 text-purple-400/20">
-                        <svg fill="currentColor" viewBox="0 0 24 24">
-                            <path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0L19.2 12l-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/>
-                        </svg>
-                    </div>
-                </div>
+                <div className="absolute -top-24 -left-24 w-96 h-96 bg-primary-600/10 rounded-full blur-3xl"></div>
+                <div className="absolute -bottom-24 -right-24 w-96 h-96 bg-accent-600/10 rounded-full blur-3xl"></div>
             </div>
 
             <div className={`container mx-auto px-6 py-16 relative z-10 transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-10'}`}>
                 <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-                    {/* Enhanced Brand Section */}
+                    {/* Brand Section */}
                     <div className="md:col-span-2">
                         <div className="flex items-center space-x-3 mb-6 group">
-                            <div className="relative w-12 h-12 bg-gradient-to-br from-blue-600 to-purple-600 rounded-xl flex items-center justify-center overflow-hidden">
+                            <div className="relative w-12 h-12 bg-gradient-to-br from-primary-600 to-primary-700 rounded-xl flex items-center justify-center overflow-hidden shadow-lg">
                                 <span className="text-white font-bold text-xl relative z-10">{profile?.name ? profile.name.charAt(0).toUpperCase() : 'P'}</span>
-                                {/* Logo glow effect */}
-                                <div className="absolute inset-0 bg-gradient-to-br from-cyan-500/50 to-blue-600/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                                {/* Floating sparkles */}
-                                <div className="absolute top-1 right-1 w-1 h-1 bg-white/80 rounded-full animate-pulse"></div>
-                                <div className="absolute bottom-1 left-1 w-0.5 h-0.5 bg-white/60 rounded-full animate-pulse" style={{ animationDelay: '0.5s' }}></div>
+                                <div className="absolute inset-0 bg-gradient-to-br from-accent-600/50 to-primary-700/50 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
                             </div>
-                            <span className="text-2xl font-bold bg-gradient-to-r from-white to-gray-300 bg-clip-text text-transparent group-hover:from-blue-400 group-hover:to-purple-400 transition-all duration-300">
+                            <span className="text-2xl font-bold text-white group-hover:text-accent-300 transition-all duration-300">
                                 {appName}
                             </span>
                         </div>
-                        <p className="text-gray-400 text-lg leading-relaxed mb-6 max-w-md">
-                            {profile?.description || 'A passionate developer crafting digital experiences with modern technologies and creative solutions.'}
+                        <p className="text-neutral-300 text-base leading-relaxed mb-6 max-w-md">
+                            {profile?.description || 'Leading the way in professional services with international standards of excellence.'}
                         </p>
                         <div className="flex space-x-4">
                             {socialLinks.map((social, index) => (
@@ -214,108 +186,99 @@ const Footer = ({ profile }) => {
                                     href={social.url}
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="w-12 h-12 bg-gray-800/50 hover:bg-gradient-to-br hover:from-blue-600/20 hover:to-purple-600/20 border border-gray-700/50 hover:border-blue-500/50 rounded-xl flex items-center justify-center text-gray-400 hover:text-white transition-all duration-300 transform hover:scale-110 hover:-translate-y-1 group"
+                                    className="w-11 h-11 bg-white/10 hover:bg-primary-600 border border-white/20 hover:border-primary-500 rounded-lg flex items-center justify-center text-neutral-300 hover:text-white transition-all duration-300 transform hover:scale-110 hover:-translate-y-1"
                                     aria-label={social.name}
                                     style={{ animationDelay: `${index * 0.1}s` }}
                                 >
-                                    <div className="relative">
-                                        {getSocialIcon(social.name)}
-                                        {/* Icon glow effect */}
-                                        <div className="absolute inset-0 opacity-0 group-hover:opacity-50 transition-opacity duration-300 blur-sm">
-                                            {getSocialIcon(social.name)}
-                                        </div>
-                                    </div>
+                                    {getSocialIcon(social.name)}
                                 </a>
                             ))}
                         </div>
                     </div>
 
-                    {/* Enhanced Quick Links */}
+                    {/* Quick Links */}
                     <div>
-                        <h3 className="text-lg font-semibold text-white mb-6 relative">
+                        <h3 className="text-lg font-semibold text-white mb-6">
                             Quick Links
-                            <div className="absolute -top-1 -right-2 w-2 h-2 bg-blue-400/60 rounded-full animate-pulse"></div>
                         </h3>
                         <ul className="space-y-3">
                             {quickLinks.map((link, index) => (
                                 <li key={link.name}>
                                     <a
                                         href={link.href}
-                                        className="text-gray-400 hover:text-blue-400 transition-all duration-300 hover:translate-x-2 inline-block group relative"
+                                        className="text-neutral-300 hover:text-accent-400 transition-all duration-300 hover:translate-x-2 inline-block group relative"
                                         style={{ animationDelay: `${index * 0.1}s` }}
                                     >
                                         <span className="relative z-10">{link.name}</span>
-                                        {/* Link hover effect */}
-                                        <div className="absolute bottom-0 left-0 w-0 h-0.5 bg-gradient-to-r from-blue-500 to-purple-500 group-hover:w-full transition-all duration-300"></div>
+                                        <div className="absolute bottom-0 left-0 w-0 h-0.5 bg-accent-500 group-hover:w-full transition-all duration-300"></div>
                                     </a>
                                 </li>
                             ))}
                         </ul>
                     </div>
 
-                    {/* Enhanced Contact Info */}
+                    {/* Contact Info */}
                     <div>
-                        <h3 className="text-lg font-semibold text-white mb-6 relative">
-                            Get In Touch
-                            <div className="absolute -top-1 -right-2 w-2 h-2 bg-purple-400/60 rounded-full animate-pulse" style={{ animationDelay: '0.5s' }}></div>
+                        <h3 className="text-lg font-semibold text-white mb-6">
+                            Contact Us
                         </h3>
                         <div className="space-y-4">
-                            <div className="flex items-center space-x-3 text-gray-400 hover:text-blue-400 transition-colors group">
-                                <div className="p-2 bg-blue-500/10 rounded-lg group-hover:bg-blue-500/20 transition-colors">
-                                    <svg className="w-5 h-5 text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <div className="flex items-center space-x-3 text-neutral-300 hover:text-accent-400 transition-colors">
+                                <div className="p-2 bg-white/10 rounded-lg">
+                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                                     </svg>
                                 </div>
-                                <span>{profile?.email || 'your@email.com'}</span>
+                                <span className="text-sm">{profile?.email || 'info@company.com'}</span>
                             </div>
                             {profile?.phone && (
-                                <div className="flex items-center space-x-3 text-gray-400 hover:text-green-400 transition-colors group">
-                                    <div className="p-2 bg-green-500/10 rounded-lg group-hover:bg-green-500/20 transition-colors">
-                                        <svg className="w-5 h-5 text-green-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <div className="flex items-center space-x-3 text-neutral-300 hover:text-accent-400 transition-colors">
+                                    <div className="p-2 bg-white/10 rounded-lg">
+                                        <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 5a2 2 0 012-2h3.28a1 1 0 01.948.684l1.498 4.493a1 1 0 01-.502 1.21l-2.257 1.13a11.042 11.042 0 005.516 5.516l1.13-2.257a1 1 0 011.21-.502l4.493 1.498a1 1 0 01.684.949V19a2 2 0 01-2 2h-1C9.716 21 3 14.284 3 6V5z" />
                                         </svg>
                                     </div>
-                                    <span>{profile.phone}</span>
+                                    <span className="text-sm">{profile.phone}</span>
                                 </div>
                             )}
-                            <div className="flex items-center space-x-3 text-gray-400 hover:text-purple-400 transition-colors group">
-                                <div className="p-2 bg-purple-500/10 rounded-lg group-hover:bg-purple-500/20 transition-colors">
-                                    <svg className="w-5 h-5 text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <div className="flex items-center space-x-3 text-neutral-300">
+                                <div className="p-2 bg-white/10 rounded-lg">
+                                    <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
                                         <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
                                     </svg>
                                 </div>
-                                <span>{profile?.location || 'Your City, Country'}</span>
+                                <span className="text-sm">{profile?.location || 'Global Operations'}</span>
                             </div>
                         </div>
                     </div>
                 </div>
 
                 {/* Enhanced Bottom Section */}
-                <div className="mt-12 pt-8 border-t border-gray-800/50 relative">
+                <div className="mt-12 pt-8 relative">
                     {/* Dynamic Decorative Line that widens on scroll - FULL VIEWPORT WIDTH */}
-                    <div 
+                    <div
                         className="absolute left-0 h-1 z-20 pointer-events-none overflow-visible"
-                        style={{ 
+                        style={{
                             top: '0',
                             width: '100vw',
                             marginLeft: 'calc(-50vw + 50%)',
                             transform: 'translateY(-100%)'
                         }}
                     >
-                        <div 
+                        <div
                             className="h-full relative"
-                            style={{ 
+                            style={{
                                 width: `${lineWidth}%`,
-                                background: 'linear-gradient(90deg, #9333ea 0%, #3b82f6 50%, #9333ea 100%)',
+                                background: 'linear-gradient(90deg, #D1A980 0%, #E5E5E5 50%, #D1A980 100%)',
                                 transition: 'all 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
-                                boxShadow: lineWidth > 50 ? '0 0 15px rgba(147, 51, 234, 0.8)' : '0 0 8px rgba(147, 51, 234, 0.4)',
+                                boxShadow: lineWidth > 50 ? '0 0 15px rgba(209, 169, 128, 0.8)' : '0 0 8px rgba(209, 169, 128, 0.4)',
                                 marginLeft: `${(100 - lineWidth) / 2}%`
                             }}
                         >
                             {/* Shimmer overlay */}
                             {lineWidth > 20 && (
-                                <div 
+                                <div
                                     className="absolute inset-0 opacity-50"
                                     style={{
                                         background: 'linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.3) 50%, transparent 100%)',
@@ -326,11 +289,11 @@ const Footer = ({ profile }) => {
                             )}
                         </div>
                         {/* Enhanced Glowing effect layer */}
-                        <div 
+                        <div
                             className="absolute top-0 h-full blur-md"
-                            style={{ 
+                            style={{
                                 width: `${lineWidth}%`,
-                                background: 'linear-gradient(90deg, rgba(147, 51, 234, 0.6) 0%, rgba(59, 130, 246, 0.6) 50%, rgba(147, 51, 234, 0.6) 100%)',
+                                background: 'linear-gradient(90deg, rgba(209, 169, 128, 0.6) 0%, rgba(229, 229, 229, 0.6) 50%, rgba(209, 169, 128, 0.6) 100%)',
                                 transition: 'all 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
                                 opacity: lineWidth > 30 ? 0.8 : 0.4,
                                 marginLeft: `${(100 - lineWidth) / 2}%`
@@ -340,25 +303,25 @@ const Footer = ({ profile }) => {
                         {lineWidth > 10 && (
                             <>
                                 {/* Left sparkle */}
-                                <div 
+                                <div
                                     className="absolute top-1/2 w-3 h-3 bg-white rounded-full"
-                                    style={{ 
+                                    style={{
                                         left: `${(100 - lineWidth) / 2}%`,
                                         opacity: lineWidth > 10 ? 1 : 0,
                                         transition: 'all 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
-                                        boxShadow: lineWidth > 50 ? '0 0 12px rgba(255, 255, 255, 0.9), 0 0 20px rgba(147, 51, 234, 0.6)' : '0 0 8px rgba(147, 51, 234, 0.8)',
+                                        boxShadow: lineWidth > 50 ? '0 0 12px rgba(255, 255, 255, 0.9), 0 0 20px rgba(209, 169, 128, 0.6)' : '0 0 8px rgba(209, 169, 128, 0.8)',
                                         animation: lineWidth > 70 ? 'pulse 2s ease-in-out infinite' : 'none',
                                         transform: 'translateX(-50%) translateY(-50%)'
                                     }}
                                 ></div>
                                 {/* Right sparkle */}
-                                <div 
+                                <div
                                     className="absolute top-1/2 w-3 h-3 bg-white rounded-full"
-                                    style={{ 
+                                    style={{
                                         left: `${(100 + lineWidth) / 2}%`,
                                         opacity: lineWidth > 10 ? 1 : 0,
                                         transition: 'all 1.2s cubic-bezier(0.25, 0.46, 0.45, 0.94)',
-                                        boxShadow: lineWidth > 50 ? '0 0 12px rgba(255, 255, 255, 0.9), 0 0 20px rgba(147, 51, 234, 0.6)' : '0 0 8px rgba(147, 51, 234, 0.8)',
+                                        boxShadow: lineWidth > 50 ? '0 0 12px rgba(255, 255, 255, 0.9), 0 0 20px rgba(209, 169, 128, 0.6)' : '0 0 8px rgba(209, 169, 128, 0.8)',
                                         animation: lineWidth > 70 ? 'pulse 2s ease-in-out infinite' : 'none',
                                         transform: 'translateX(-50%) translateY(-50%)'
                                     }}
@@ -369,27 +332,27 @@ const Footer = ({ profile }) => {
                         {lineWidth > 80 && (
                             <>
                                 {/* Left side particles */}
-                                <div 
-                                    className="absolute top-1/2 w-1 h-1 bg-purple-300 rounded-full animate-ping"
-                                    style={{ 
+                                <div
+                                    className="absolute top-1/2 w-1 h-1 bg-amber-300 rounded-full animate-ping"
+                                    style={{
                                         left: `${(100 - lineWidth) / 2 + 5}%`,
                                         animationDuration: '2s',
                                         transform: 'translateY(-50%)'
                                     }}
                                 ></div>
-                                <div 
-                                    className="absolute top-1/2 w-1 h-1 bg-blue-300 rounded-full animate-ping"
-                                    style={{ 
-                                        left: `${(100 + lineWidth) / 2 - 5}%`, 
+                                <div
+                                    className="absolute top-1/2 w-1 h-1 bg-gray-300 rounded-full animate-ping"
+                                    style={{
+                                        left: `${(100 + lineWidth) / 2 - 5}%`,
                                         animationDelay: '0.5s',
                                         animationDuration: '2s',
                                         transform: 'translateY(-50%)'
                                     }}
                                 ></div>
                                 {/* Center particle */}
-                                <div 
-                                    className="absolute top-1/2 left-1/2 w-2 h-2 bg-purple-300 rounded-full animate-ping"
-                                    style={{ 
+                                <div
+                                    className="absolute top-1/2 left-1/2 w-2 h-2 bg-amber-300 rounded-full animate-ping"
+                                    style={{
                                         animationDelay: '1s',
                                         animationDuration: '2s',
                                         transform: 'translateX(-50%) translateY(-50%)'
@@ -398,30 +361,23 @@ const Footer = ({ profile }) => {
                             </>
                         )}
                     </div>
-                    
-                    {/* Mobile-friendly footer content */}
-                    <div className="flex flex-col space-y-4">
-                        {/* Copyright */}
-                        <p className="text-gray-400 text-center text-sm">
+
+                    {/* Copyright and Info */}
+                    <div className="flex flex-col sm:flex-row items-center justify-between space-y-4 sm:space-y-0">
+                        <p className="text-neutral-400 text-sm">
                             &copy; {currentYear} {appName}. All rights reserved.
                         </p>
-                        
-                        {/* Tech Stack - Mobile friendly */}
-                        <div className="flex flex-col sm:flex-row items-center justify-center space-y-2 sm:space-y-0 sm:space-x-6 text-sm text-gray-400">
-                            <div className="flex items-center space-x-2 hover:text-blue-400 transition-colors">
-                                <span>Built with</span>
-                                <span className="text-blue-400 font-medium hover:animate-pulse">Next.js</span>
-                                <span>&</span>
-                                <span className="text-purple-400 font-medium hover:animate-pulse">Tailwind CSS</span>
-                            </div>
-                            
-                            <div className="flex items-center space-x-1 hover:text-red-400 transition-colors group">
-                                <span>Made with</span>
-                                <svg className="w-4 h-4 text-red-500 group-hover:animate-bounce" fill="currentColor" viewBox="0 0 20 20">
-                                    <path fillRule="evenodd" d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z" clipRule="evenodd" />
-                                </svg>
-                                <span>by {profile?.name || 'Developer'}</span>
-                            </div>
+
+                        <div className="flex items-center space-x-6 text-sm text-neutral-400">
+                            <span className="flex items-center space-x-2">
+                                <span>Powered by</span>
+                                <span className="text-primary-400 font-semibold">Next.js</span>
+                            </span>
+                            <span className="hidden sm:inline">•</span>
+                            <span className="flex items-center space-x-1">
+                                <span>Excellence Since</span>
+                                <span className="text-accent-400 font-semibold">2020</span>
+                            </span>
                         </div>
                     </div>
                 </div>
