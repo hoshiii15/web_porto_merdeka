@@ -11,7 +11,7 @@ const nextConfig = {
             },
             {
                 protocol: 'https',
-                hostname: 'portofolio-backend-gjl5.onrender.com',
+                hostname: 'web-porto-merdeka.onrender.com',
                 pathname: '/uploads/**',
             },
         ],
